@@ -452,7 +452,7 @@ function resetGame() {
   dom.winCardImage.removeAttribute("src");
   state.revealedHints = [];
   dom.hintList.innerHTML = "";
-  dom.modeLabel.textContent = modeLabels[state.mode];
+  dom.modeLabel.textContent = modeLabels[state.mode]();
   updatePoolSize();
   hideSuggestionPreview();
   state.unlockedHints.tribe = false;
@@ -676,12 +676,15 @@ function createKeywordCell(card, result) {
   const html = card.keywords
     .map((keyword) => {
       const matched = result.matchedKeywords.includes(keyword);
-      return `<span class="keyword-chip ${matched ? "correct" : "wrong"}">${formatKeyword(keyword)}</span>`;
+      return `<span class="keyword-chip ${matched ? "matched" : "unmatched"}">${formatKeyword(keyword)}</span>`;
     })
     .join("");
 
   const stateClass = result.keywordsExact ? "correct" : result.matchedKeywords.length ? "partial" : "wrong";
-  return createValueCell("", stateClass, `<div class="keyword-list">${html}</div>`);
+  const cell = createValueCell("", stateClass, `<div class="keyword-list">${html}</div>`);
+  cell.classList.add("keyword-cell");
+  cell.classList.add(`is-${stateClass}`);
+  return cell;
 }
 
 function shouldShowTribeColumn() {
@@ -724,7 +727,7 @@ function renderHistory() {
     `;
 
     const classCell = createValueCell(formatCardClasses(card), result.class ? "correct" : "wrong");
-    const rarityCell = createValueCell(formatValue(card.rarity), result.rarity ? "correct" : "subtle-wrong");
+    const rarityCell = createValueCell(formatValue(card.rarity), result.rarity ? "correct" : "wrong");
     const typeCell = createValueCell(formatValue(card.type), result.type ? "correct" : "wrong");
     const expansionCell = createValueCell(formatSeries(card), result.series ? "correct" : "wrong");
     const keywordCell = createKeywordCell(card, result);
